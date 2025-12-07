@@ -1,0 +1,21 @@
+# Backend (C# .NET)
+AuthServer/bin/
+AuthServer/obj/
+AuthServer/**/*.user
+AuthServer/.vs/
+AuthServer/**/*.suo
+AuthServer/authserver.db
+
+# Frontend
+frontend/node_modules/
+frontend/package-lock.json
+
+# Android
+android/.gradle/
+android/.idea/
+android/app/build/
+android/build/
+android/local.properties
+android/*.iml
+android/.cxx/
+android/captures/
