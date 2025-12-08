@@ -2,6 +2,7 @@ package com.example.financialtracker.data.repository
 
 import com.example.financialtracker.data.api.RetrofitClient
 import com.example.financialtracker.data.model.CreateTransactionRequest
+import com.example.financialtracker.data.model.DashboardResponse
 import com.example.financialtracker.data.model.TransactionResponse
 import com.example.financialtracker.utils.Resource
 import kotlinx.coroutines.Dispatchers
@@ -84,6 +85,32 @@ class TransactionRepository {
                     }
                 } else {
                     Resource.Error("Failed to create transaction: ${response.message()}")
+                }
+            } catch (e: Exception) {
+                Resource.Error("Network error: ${e.localizedMessage}")
+            }
+        }
+    }
+
+    /**
+     * Gets the dashboard data.
+     *
+     * @return The dashboard response.
+     */
+    suspend fun getDashboard(): Resource<DashboardResponse> {
+        return withContext(Dispatchers.IO) {
+            try {
+                val response = api.getDashboard()
+
+                if (response.isSuccessful && response.body() != null) {
+                    val body = response.body()!!
+                    if (body.success) {
+                        Resource.Success(body)
+                    } else {
+                        Resource.Error("Failed to fetch dashboard: ${response.message()}")
+                    }
+                } else {
+                    Resource.Error("Failed to fetch dashboard: ${response.message()}")
                 }
             } catch (e: Exception) {
                 Resource.Error("Network error: ${e.localizedMessage}")
