@@ -1,4 +1,13 @@
-// Check if already authenticated
+/**
+ * @file auth.js
+ * @description This file contains the JavaScript code for the authentication page.
+ * @author Jules
+ */
+
+/**
+ * Checks if the user is already authenticated and redirects to the dashboard if so.
+ * @returns {void}
+ */
 document.addEventListener('DOMContentLoaded', () => {
     if (isAuthenticated()) {
         window.location.href = 'dashboard.html';
@@ -10,7 +19,11 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('registerForm').addEventListener('submit', handleRegister);
 });
 
-// Handle Login
+/**
+ * Handles the login form submission.
+ * @param {Event} e - The event.
+ * @returns {void}
+ */
 async function handleLogin(e) {
     e.preventDefault();
     
@@ -52,7 +65,11 @@ async function handleLogin(e) {
     }
 }
 
-// Handle Register
+/**
+ * Handles the register form submission.
+ * @param {Event} e - The event.
+ * @returns {void}
+ */
 async function handleRegister(e) {
     e.preventDefault();
     
