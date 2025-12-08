@@ -6,6 +6,9 @@ using AuthServer.Services;
 
 namespace AuthServer.Controllers
 {
+    /// <summary>
+    /// Manages transactions.
+    /// </summary>
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
@@ -14,18 +17,32 @@ namespace AuthServer.Controllers
         private readonly ITransactionService _transactionService;
         private readonly ILogger<TransactionController> _logger;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="TransactionController"/> class.
+        /// </summary>
+        /// <param name="transactionService">The transaction service.</param>
+        /// <param name="logger">The logger.</param>
         public TransactionController(ITransactionService transactionService, ILogger<TransactionController> logger)
         {
             _transactionService = transactionService;
             _logger = logger;
         }
 
+        /// <summary>
+        /// Gets the user ID from the claims.
+        /// </summary>
+        /// <returns>The user ID.</returns>
         private int GetUserId()
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             return int.Parse(userIdClaim ?? "0");
         }
 
+        /// <summary>
+        /// Creates a new transaction.
+        /// </summary>
+        /// <param name="request">The request to create a transaction.</param>
+        /// <returns>An asynchronous task that returns the action result.</returns>
         [HttpPost]
         public async Task<IActionResult> CreateTransaction([FromBody] CreateTransactionRequest request)
         {
@@ -52,6 +69,11 @@ namespace AuthServer.Controllers
             }
         }
 
+        /// <summary>
+        /// Creates a new transfer.
+        /// </summary>
+        /// <param name="request">The request to create a transfer.</param>
+        /// <returns>An asynchronous task that returns the action result.</returns>
         [HttpPost("transfer")]
         public async Task<IActionResult> CreateTransfer([FromBody] CreateTransferRequest request)
         {
@@ -78,6 +100,13 @@ namespace AuthServer.Controllers
             }
         }
 
+        /// <summary>
+        /// Gets all transactions for the user.
+        /// </summary>
+        /// <param name="accountId">The account ID.</param>
+        /// <param name="startDate">The start date.</param>
+        /// <param name="endDate">The end date.</param>
+        /// <returns>An asynchronous task that returns the action result.</returns>
         [HttpGet]
         public async Task<IActionResult> GetTransactions(
             [FromQuery] int? accountId = null,
@@ -101,6 +130,11 @@ namespace AuthServer.Controllers
             }
         }
 
+        /// <summary>
+        /// Deletes a transaction.
+        /// </summary>
+        /// <param name="id">The transaction ID.</param>
+        /// <returns>An asynchronous task that returns the action result.</returns>
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteTransaction(int id)
         {
@@ -127,6 +161,10 @@ namespace AuthServer.Controllers
             }
         }
 
+        /// <summary>
+        /// Gets the dashboard.
+        /// </summary>
+        /// <returns>An asynchronous task that returns the action result.</returns>
         [HttpGet("dashboard")]
         public async Task<IActionResult> GetDashboard()
         {

@@ -1,10 +1,26 @@
-// Global state
+/**
+ * @file app.js
+ * @description This file contains the main JavaScript code for the application.
+ * @author Jules
+ */
+
+/**
+ * The global state of the application.
+ * @property {Array} accounts - The accounts.
+ * @property {Array} labels - The labels.
+ * @property {Array} transactions - The transactions.
+ * @property {string} currentPage - The current page.
+ * @global
+ */
 let accounts = [];
 let labels = [];
 let transactions = [];
 let currentPage = 'overview';
 
-// Initialize dashboard
+/**
+ * Initializes the dashboard.
+ * @returns {void}
+ */
 document.addEventListener('DOMContentLoaded', async () => {
     // Check authentication
     if (!requireAuth()) return;
@@ -20,7 +36,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadPage('overview');
 });
 
-// Load initial data
+/**
+ * Loads the initial data.
+ * @returns {void}
+ */
 async function loadInitialData() {
     try {
         await Promise.all([
@@ -33,7 +52,10 @@ async function loadInitialData() {
     }
 }
 
-// Load accounts
+/**
+ * Loads the accounts.
+ * @returns {void}
+ */
 async function loadAccounts() {
     const result = await apiCall('/account');
     if (result.success && result.data.success) {
@@ -41,7 +63,10 @@ async function loadAccounts() {
     }
 }
 
-// Load labels
+/**
+ * Loads the labels.
+ * @returns {void}
+ */
 async function loadLabels() {
     const result = await apiCall('/label');
     if (result.success && result.data.success) {
@@ -49,14 +74,21 @@ async function loadLabels() {
     }
 }
 
-// Logout function
+/**
+ * Logs the user out.
+ * @returns {void}
+ */
 function logout() {
     localStorage.removeItem('authToken');
     localStorage.removeItem('user');
     window.location.href = 'auth.html';
 }
 
-// Load page dynamically
+/**
+ * Loads a page dynamically.
+ * @param {string} pageName - The name of the page to load.
+ * @returns {void}
+ */
 async function loadPage(pageName) {
     currentPage = pageName;
     
@@ -100,7 +132,10 @@ async function loadPage(pageName) {
     }
 }
 
-// Overview/Dashboard Page
+/**
+ * Loads the overview page.
+ * @returns {void}
+ */
 async function loadOverviewPage() {
     const result = await apiCall('/transaction/dashboard');
     
@@ -180,6 +215,11 @@ async function loadOverviewPage() {
     `;
 }
 
+/**
+ * Renders the accounts summary.
+ * @param {Array} accountsList - The list of accounts.
+ * @returns {string} The HTML for the accounts summary.
+ */
 function renderAccountsSummary(accountsList) {
     if (!accountsList || accountsList.length === 0) {
         return '<p class="text-muted">No accounts yet. <a href="#" onclick="loadPage(\'accounts\')">Add your first account</a></p>';
@@ -201,6 +241,11 @@ function renderAccountsSummary(accountsList) {
     `).join('');
 }
 
+/**
+ * Renders the recent transactions.
+ * @param {Array} txns - The list of transactions.
+ * @returns {string} The HTML for the recent transactions.
+ */
 function renderRecentTransactions(txns) {
     if (!txns || txns.length === 0) {
         return '<p class="text-muted">No transactions yet. <a href="#" onclick="loadPage(\'transactions\')">Add your first transaction</a></p>';
@@ -221,7 +266,10 @@ function renderRecentTransactions(txns) {
     `).join('');
 }
 
-// Accounts Page
+/**
+ * Loads the accounts page.
+ * @returns {void}
+ */
 async function loadAccountsPage() {
     await loadAccounts();
     
@@ -241,6 +289,10 @@ async function loadAccountsPage() {
     loadAccountModal();
 }
 
+/**
+ * Renders the accounts grid.
+ * @returns {string} The HTML for the accounts grid.
+ */
 function renderAccountsGrid() {
     if (accounts.length === 0) {
         return `
@@ -278,6 +330,10 @@ function renderAccountsGrid() {
     `).join('');
 }
 
+/**
+ * Loads the account modal.
+ * @returns {void}
+ */
 function loadAccountModal() {
     document.getElementById('modalsContainer').innerHTML = `
         <div class="modal fade" id="accountModal" tabindex="-1">
@@ -319,11 +375,20 @@ function loadAccountModal() {
     `;
 }
 
+/**
+ * Shows the account modal.
+ * @returns {void}
+ */
 function showAccountModal() {
     const modal = new bootstrap.Modal(document.getElementById('accountModal'));
     modal.show();
 }
 
+/**
+ * Handles the account form submission.
+ * @param {Event} e - The event.
+ * @returns {void}
+ */
 async function handleAccountSubmit(e) {
     e.preventDefault();
     
@@ -347,7 +412,10 @@ async function handleAccountSubmit(e) {
     }
 }
 
-// Transactions Page - Will continue in next artifact
+/**
+ * Loads the transactions page.
+ * @returns {void}
+ */
 async function loadTransactionsPage() {
     document.getElementById('mainContent').innerHTML = `
         <div class="d-flex justify-content-between align-items-center mb-4">
@@ -376,6 +444,10 @@ async function loadTransactionsPage() {
     loadTransactionModals();
 }
 
+/**
+ * Loads the transactions list.
+ * @returns {void}
+ */
 async function loadTransactionsList() {
     const result = await apiCall('/transaction');
     
@@ -385,6 +457,10 @@ async function loadTransactionsList() {
     }
 }
 
+/**
+ * Renders the transactions table.
+ * @returns {void}
+ */
 function renderTransactionsTable() {
     const container = document.getElementById('transactionsTable');
     
@@ -441,6 +517,10 @@ function renderTransactionsTable() {
     `;
 }
 
+/**
+ * Loads the transaction modals.
+ * @returns {void}
+ */
 function loadTransactionModals() {
     document.getElementById('modalsContainer').innerHTML += `
         <!-- Transaction Modal -->
@@ -548,6 +628,11 @@ function loadTransactionModals() {
     `;
 }
 
+/**
+ * Shows the transaction modal.
+ * @param {string} type - The type of transaction.
+ * @returns {void}
+ */
 function showTransactionModal(type) {
     document.getElementById('transactionType').value = type;
     document.getElementById('transactionModalTitle').textContent = 
@@ -577,6 +662,11 @@ function showTransactionModal(type) {
     new bootstrap.Modal(document.getElementById('transactionModal')).show();
 }
 
+/**
+ * Handles the transaction form submission.
+ * @param {Event} e - The event.
+ * @returns {void}
+ */
 async function handleTransactionSubmit(e) {
     e.preventDefault();
     
@@ -607,6 +697,10 @@ async function handleTransactionSubmit(e) {
     }
 }
 
+/**
+ * Shows the transfer modal.
+ * @returns {void}
+ */
 function showTransferModal() {
     const fromSelect = document.getElementById('fromAccount');
     const toSelect = document.getElementById('toAccount');
@@ -624,6 +718,11 @@ function showTransferModal() {
     new bootstrap.Modal(document.getElementById('transferModal')).show();
 }
 
+/**
+ * Handles the transfer form submission.
+ * @param {Event} e - The event.
+ * @returns {void}
+ */
 async function handleTransferSubmit(e) {
     e.preventDefault();
     
@@ -655,6 +754,11 @@ async function handleTransferSubmit(e) {
     }
 }
 
+/**
+ * Deletes a transaction.
+ * @param {number} id - The ID of the transaction to delete.
+ * @returns {void}
+ */
 async function deleteTransaction(id) {
     if (!confirm('Are you sure you want to delete this transaction?')) return;
     
@@ -668,17 +772,28 @@ async function deleteTransaction(id) {
     }
 }
 
+/**
+ * Toggles the fee input.
+ * @returns {void}
+ */
 function toggleFeeInput() {
     const hasFee = document.getElementById('hasFee').checked;
     document.getElementById('feeInputGroup').style.display = hasFee ? 'block' : 'none';
 }
 
+/**
+ * Toggles the transfer fee input.
+ * @returns {void}
+ */
 function toggleTransferFeeInput() {
     const hasFee = document.getElementById('transferHasFee').checked;
     document.getElementById('transferFeeGroup').style.display = hasFee ? 'block' : 'none';
 }
 
-// Reports Page (Placeholder)
+/**
+ * Loads the reports page.
+ * @returns {void}
+ */
 async function loadReportsPage() {
     document.getElementById('mainContent').innerHTML = `
         <h2 class="mb-4"><i class="bi bi-graph-up"></i> Reports</h2>
@@ -689,7 +804,10 @@ async function loadReportsPage() {
     `;
 }
 
-// Labels Page (Placeholder)
+/**
+ * Loads the labels page.
+ * @returns {void}
+ */
 async function loadLabelsPage() {
     document.getElementById('mainContent').innerHTML = `
         <h2 class="mb-4"><i class="bi bi-tags"></i> Labels</h2>

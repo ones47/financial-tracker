@@ -5,6 +5,9 @@ using System.Text;
 using AuthServer.Data;
 using AuthServer.Services;
 
+/// <summary>
+/// The main entry point for the application.
+/// </summary>
 var builder = WebApplication.CreateBuilder(args);
 
 // Configure PostgreSQL to use timestamp without time zone
@@ -15,17 +18,23 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Add DbContext with PostgreSQL
+/// <summary>
+/// Adds the database context with PostgreSQL.
+/// </summary>
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Add Services
+/// <summary>
+/// Adds the services.
+/// </summary>
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<ILabelService, LabelService>();
 builder.Services.AddScoped<ITransactionService, TransactionService>();
 
-// Configure JWT Authentication
+/// <summary>
+/// Configures JWT authentication.
+/// </summary>
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
 var secretKey = jwtSettings["SecretKey"] ?? throw new InvalidOperationException("JWT SecretKey not configured");
 
@@ -48,7 +57,9 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
-// Add CORS for frontend
+/// <summary>
+/// Adds CORS for the frontend.
+/// </summary>
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
@@ -61,7 +72,9 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// Create database and apply migrations
+/// <summary>
+/// Creates the database and applies migrations.
+/// </summary>
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();

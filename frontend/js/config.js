@@ -1,18 +1,38 @@
-// API Configuration
+/**
+ * @file config.js
+ * @description This file contains the configuration and helper functions for the application.
+ * @author Jules
+ */
+
+/**
+ * The API URL.
+ * @type {string}
+ */
 const API_URL = 'http://localhost:5000/api';
 
-// Helper function to get auth token
+/**
+ * Gets the auth token from local storage.
+ * @returns {string|null} The auth token or null if not found.
+ */
 function getAuthToken() {
     return localStorage.getItem('authToken');
 }
 
-// Helper function to get current user
+/**
+ * Gets the current user from local storage.
+ * @returns {object|null} The current user or null if not found.
+ */
 function getCurrentUser() {
     const userStr = localStorage.getItem('user');
     return userStr ? JSON.parse(userStr) : null;
 }
 
-// Helper function to make authenticated API calls
+/**
+ * Makes an authenticated API call.
+ * @param {string} endpoint - The API endpoint.
+ * @param {object} options - The options for the API call.
+ * @returns {Promise<object>} The response from the API.
+ */
 async function apiCall(endpoint, options = {}) {
     const token = getAuthToken();
     
@@ -42,12 +62,18 @@ async function apiCall(endpoint, options = {}) {
     }
 }
 
-// Check if user is authenticated
+/**
+ * Checks if the user is authenticated.
+ * @returns {boolean} Whether the user is authenticated.
+ */
 function isAuthenticated() {
     return !!getAuthToken() && !!getCurrentUser();
 }
 
-// Redirect to auth page if not authenticated
+/**
+ * Redirects to the auth page if not authenticated.
+ * @returns {boolean} Whether the user is authenticated.
+ */
 function requireAuth() {
     if (!isAuthenticated()) {
         window.location.href = 'auth.html';
@@ -56,7 +82,11 @@ function requireAuth() {
     return true;
 }
 
-// Format currency
+/**
+ * Formats a currency amount.
+ * @param {number} amount - The amount to format.
+ * @returns {string} The formatted currency amount.
+ */
 function formatCurrency(amount) {
     return `KES ${parseFloat(amount).toLocaleString('en-KE', { 
         minimumFractionDigits: 2, 
@@ -64,7 +94,11 @@ function formatCurrency(amount) {
     })}`;
 }
 
-// Format date
+/**
+ * Formats a date string.
+ * @param {string} dateStr - The date string to format.
+ * @returns {string} The formatted date string.
+ */
 function formatDate(dateStr) {
     return new Date(dateStr).toLocaleDateString('en-KE', {
         year: 'numeric',
@@ -73,12 +107,20 @@ function formatDate(dateStr) {
     });
 }
 
-// Get today's date in YYYY-MM-DD format
+/**
+ * Gets today's date in YYYY-MM-DD format.
+ * @returns {string} Today's date in YYYY-MM-DD format.
+ */
 function getTodayDate() {
     return new Date().toISOString().split('T')[0];
 }
 
-// Show toast notification
+/**
+ * Shows a toast notification.
+ * @param {string} message - The message to show.
+ * @param {string} type - The type of toast.
+ * @returns {void}
+ */
 function showToast(message, type = 'success') {
     const toastHtml = `
         <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 11">
@@ -102,7 +144,13 @@ function showToast(message, type = 'success') {
     setTimeout(() => tempDiv.remove(), 4000);
 }
 
-// Show alert
+/**
+ * Shows an alert.
+ * @param {string} containerId - The ID of the container to show the alert in.
+ * @param {string} type - The type of alert.
+ * @param {string} message - The message to show.
+ * @returns {void}
+ */
 function showAlert(containerId, type, message) {
     const container = document.getElementById(containerId);
     if (!container) return;

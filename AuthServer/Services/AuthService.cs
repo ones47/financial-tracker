@@ -8,23 +8,46 @@ using AuthServer.Models;
 
 namespace AuthServer.Services
 {
+    /// <summary>
+    /// The authentication service interface.
+    /// </summary>
     public interface IAuthService
     {
+        /// <summary>
+        /// Registers a new user.
+        /// </summary>
+        /// <param name="request">The request to register a user.</param>
+        /// <returns>An asynchronous task that returns the authentication response.</returns>
         Task<AuthResponse> RegisterAsync(RegisterRequest request);
+
+        /// <summary>
+        /// Logs in a user.
+        /// </summary>
+        /// <param name="request">The request to login a user.</param>
+        /// <returns>An asynchronous task that returns the authentication response.</returns>
         Task<AuthResponse> LoginAsync(LoginRequest request);
     }
 
+    /// <summary>
+    /// The authentication service.
+    /// </summary>
     public class AuthService : IAuthService
     {
         private readonly AppDbContext _context;
         private readonly IConfiguration _configuration;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="AuthService"/> class.
+        /// </summary>
+        /// <param name="context">The database context.</param>
+        /// <param name="configuration">The configuration.</param>
         public AuthService(AppDbContext context, IConfiguration configuration)
         {
             _context = context;
             _configuration = configuration;
         }
 
+        /// <inheritdoc />
         public async Task<AuthResponse> RegisterAsync(RegisterRequest request)
         {
             // Validate input
@@ -91,6 +114,7 @@ namespace AuthServer.Services
             };
         }
 
+        /// <inheritdoc />
         public async Task<AuthResponse> LoginAsync(LoginRequest request)
         {
             // Find user by email
@@ -132,6 +156,11 @@ namespace AuthServer.Services
             };
         }
 
+        /// <summary>
+        /// Generates a JWT token for the user.
+        /// </summary>
+        /// <param name="user">The user.</param>
+        /// <returns>The JWT token.</returns>
         private string GenerateJwtToken(User user)
         {
             var jwtSettings = _configuration.GetSection("JwtSettings");

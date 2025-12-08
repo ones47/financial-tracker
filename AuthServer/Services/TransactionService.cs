@@ -4,15 +4,56 @@ using AuthServer.Models;
 
 namespace AuthServer.Services
 {
+    /// <summary>
+    /// The transaction service interface.
+    /// </summary>
     public interface ITransactionService
     {
+        /// <summary>
+        /// Creates a new transaction.
+        /// </summary>
+        /// <param name="userId">The user ID.</param>
+        /// <param name="request">The request to create a transaction.</param>
+        /// <returns>An asynchronous task that returns the transaction response.</returns>
         Task<TransactionResponse> CreateTransactionAsync(int userId, CreateTransactionRequest request);
+
+        /// <summary>
+        /// Creates a new transfer.
+        /// </summary>
+        /// <param name="userId">The user ID.</param>
+        /// <param name="request">The request to create a transfer.</param>
+        /// <returns>An asynchronous task that returns the transaction response.</returns>
         Task<TransactionResponse> CreateTransferAsync(int userId, CreateTransferRequest request);
+
+        /// <summary>
+        /// Gets all transactions for the user.
+        /// </summary>
+        /// <param name="userId">The user ID.</param>
+        /// <param name="accountId">The account ID.</param>
+        /// <param name="startDate">The start date.</param>
+        /// <param name="endDate">The end date.</param>
+        /// <returns>An asynchronous task that returns the transaction response.</returns>
         Task<TransactionResponse> GetTransactionsAsync(int userId, int? accountId = null, DateTime? startDate = null, DateTime? endDate = null);
+
+        /// <summary>
+        /// Deletes a transaction.
+        /// </summary>
+        /// <param name="userId">The user ID.</param>
+        /// <param name="transactionId">The transaction ID.</param>
+        /// <returns>An asynchronous task that returns the transaction response.</returns>
         Task<TransactionResponse> DeleteTransactionAsync(int userId, int transactionId);
+
+        /// <summary>
+        /// Gets the dashboard.
+        /// </summary>
+        /// <param name="userId">The user ID.</param>
+        /// <returns>An asynchronous task that returns the dashboard response.</returns>
         Task<DashboardResponse> GetDashboardAsync(int userId);
     }
 
+    /// <summary>
+    /// The transaction service.
+    /// </summary>
     public class TransactionService : ITransactionService
     {
         private readonly AppDbContext _context;
@@ -20,11 +61,16 @@ namespace AuthServer.Services
         private const int TransferInLabelId = 20;
         private const int TransactionFeeLabelId = 17;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="TransactionService"/> class.
+        /// </summary>
+        /// <param name="context">The database context.</param>
         public TransactionService(AppDbContext context)
         {
             _context = context;
         }
 
+        /// <inheritdoc />
         public async Task<TransactionResponse> CreateTransactionAsync(int userId, CreateTransactionRequest request)
         {
             using var dbTransaction = await _context.Database.BeginTransactionAsync();
@@ -103,6 +149,7 @@ namespace AuthServer.Services
             }
         }
 
+        /// <inheritdoc />
         public async Task<TransactionResponse> CreateTransferAsync(int userId, CreateTransferRequest request)
         {
             using var dbTransaction = await _context.Database.BeginTransactionAsync();
@@ -216,6 +263,7 @@ namespace AuthServer.Services
             }
         }
 
+        /// <inheritdoc />
         public async Task<TransactionResponse> GetTransactionsAsync(int userId, int? accountId = null, DateTime? startDate = null, DateTime? endDate = null)
         {
             var query = _context.Transactions
@@ -252,6 +300,7 @@ namespace AuthServer.Services
             };
         }
 
+        /// <inheritdoc />
         public async Task<TransactionResponse> DeleteTransactionAsync(int userId, int transactionId)
         {
             using var dbTransaction = await _context.Database.BeginTransactionAsync();
@@ -320,6 +369,7 @@ namespace AuthServer.Services
             }
         }
 
+        /// <inheritdoc />
         public async Task<DashboardResponse> GetDashboardAsync(int userId)
         {
             var accounts = await _context.Accounts
@@ -373,6 +423,10 @@ namespace AuthServer.Services
             };
         }
 
+        /// <summary>
+        /// Gets the next transfer pair ID.
+        /// </summary>
+        /// <returns>An asynchronous task that returns the next transfer pair ID.</returns>
         private async Task<int> GetNextTransferPairIdAsync()
         {
             var maxId = await _context.Transactions
@@ -382,6 +436,11 @@ namespace AuthServer.Services
             return maxId + 1;
         }
 
+        /// <summary>
+        /// Maps a transaction to a transaction DTO.
+        /// </summary>
+        /// <param name="transaction">The transaction.</param>
+        /// <returns>An asynchronous task that returns the transaction DTO.</returns>
         private async Task<TransactionDto> MapToDtoAsync(Transaction transaction)
         {
             await _context.Entry(transaction)
@@ -395,6 +454,11 @@ namespace AuthServer.Services
             return MapToDto(transaction);
         }
 
+        /// <summary>
+        /// Maps a transaction to a transaction DTO.
+        /// </summary>
+        /// <param name="transaction">The transaction.</param>
+        /// <returns>The transaction DTO.</returns>
         private TransactionDto MapToDto(Transaction transaction)
         {
             return new TransactionDto

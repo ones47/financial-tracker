@@ -9,10 +9,18 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
+/**
+ * The Retrofit client.
+ */
 object RetrofitClient {
 
     private var prefsManager: PrefsManager? = null
 
+    /**
+     * Initializes the Retrofit client.
+     *
+     * @param prefsManager The preferences manager.
+     */
     fun initialize(prefsManager: PrefsManager) {
         this.prefsManager = prefsManager
     }
@@ -46,5 +54,8 @@ object RetrofitClient {
         .addConverterFactory(GsonConverterFactory.create())
         .build()
 
+    /**
+     * The API service.
+     */
     val apiService: ApiService = retrofit.create(ApiService::class.java)
 }

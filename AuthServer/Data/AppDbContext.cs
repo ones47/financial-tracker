@@ -3,17 +3,40 @@ using AuthServer.Models;
 
 namespace AuthServer.Data
 {
+    /// <summary>
+    /// The application database context.
+    /// </summary>
     public class AppDbContext : DbContext
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="AppDbContext"/> class.
+        /// </summary>
+        /// <param name="options">The database context options.</param>
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
         }
 
+        /// <summary>
+        /// Gets or sets the users.
+        /// </summary>
         public DbSet<User> Users { get; set; }
+
+        /// <summary>
+        /// Gets or sets the accounts.
+        /// </summary>
         public DbSet<Account> Accounts { get; set; }
+
+        /// <summary>
+        /// Gets or sets the transaction labels.
+        /// </summary>
         public DbSet<TransactionLabel> TransactionLabels { get; set; }
+
+        /// <summary>
+        /// Gets or sets the transactions.
+        /// </summary>
         public DbSet<Transaction> Transactions { get; set; }
 
+        /// <inheritdoc />
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -88,6 +111,10 @@ namespace AuthServer.Data
             SeedSystemLabels(modelBuilder);
         }
 
+        /// <summary>
+        /// Seeds the system labels.
+        /// </summary>
+        /// <param name="modelBuilder">The model builder.</param>
         private void SeedSystemLabels(ModelBuilder modelBuilder)
         {
             var systemLabels = new List<TransactionLabel>

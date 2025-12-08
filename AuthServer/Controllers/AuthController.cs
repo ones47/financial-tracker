@@ -4,6 +4,9 @@ using AuthServer.Services;
 
 namespace AuthServer.Controllers
 {
+    /// <summary>
+    /// Manages user authentication.
+    /// </summary>
     [ApiController]
     [Route("api/[controller]")]
     public class AuthController : ControllerBase
@@ -11,12 +14,22 @@ namespace AuthServer.Controllers
         private readonly IAuthService _authService;
         private readonly ILogger<AuthController> _logger;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="AuthController"/> class.
+        /// </summary>
+        /// <param name="authService">The authentication service.</param>
+        /// <param name="logger">The logger.</param>
         public AuthController(IAuthService authService, ILogger<AuthController> logger)
         {
             _authService = authService;
             _logger = logger;
         }
 
+        /// <summary>
+        /// Registers a new user.
+        /// </summary>
+        /// <param name="request">The request to register a user.</param>
+        /// <returns>An asynchronous task that returns the action result.</returns>
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequest request)
         {
@@ -42,6 +55,11 @@ namespace AuthServer.Controllers
             }
         }
 
+        /// <summary>
+        /// Logs in a user.
+        /// </summary>
+        /// <param name="request">The request to login a user.</param>
+        /// <returns>An asynchronous task that returns the action result.</returns>
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
@@ -67,6 +85,10 @@ namespace AuthServer.Controllers
             }
         }
 
+        /// <summary>
+        /// Tests the API.
+        /// </summary>
+        /// <returns>An action result.</returns>
         [HttpGet("test")]
         public IActionResult Test()
         {

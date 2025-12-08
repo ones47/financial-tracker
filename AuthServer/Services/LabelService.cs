@@ -4,22 +4,52 @@ using AuthServer.Models;
 
 namespace AuthServer.Services
 {
+    /// <summary>
+    /// The label service interface.
+    /// </summary>
     public interface ILabelService
     {
+        /// <summary>
+        /// Gets all labels for the user.
+        /// </summary>
+        /// <param name="userId">The user ID.</param>
+        /// <returns>An asynchronous task that returns the label response.</returns>
         Task<LabelResponse> GetLabelsAsync(int userId);
+
+        /// <summary>
+        /// Creates a new label.
+        /// </summary>
+        /// <param name="userId">The user ID.</param>
+        /// <param name="request">The request to create a label.</param>
+        /// <returns>An asynchronous task that returns the label response.</returns>
         Task<LabelResponse> CreateLabelAsync(int userId, CreateLabelRequest request);
+
+        /// <summary>
+        /// Deletes a label.
+        /// </summary>
+        /// <param name="userId">The user ID.</param>
+        /// <param name="labelId">The label ID.</param>
+        /// <returns>An asynchronous task that returns the label response.</returns>
         Task<LabelResponse> DeleteLabelAsync(int userId, int labelId);
     }
 
+    /// <summary>
+    /// The label service.
+    /// </summary>
     public class LabelService : ILabelService
     {
         private readonly AppDbContext _context;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="LabelService"/> class.
+        /// </summary>
+        /// <param name="context">The database context.</param>
         public LabelService(AppDbContext context)
         {
             _context = context;
         }
 
+        /// <inheritdoc />
         public async Task<LabelResponse> GetLabelsAsync(int userId)
         {
             // Get system labels and user's custom labels
@@ -37,6 +67,7 @@ namespace AuthServer.Services
             };
         }
 
+        /// <inheritdoc />
         public async Task<LabelResponse> CreateLabelAsync(int userId, CreateLabelRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.LabelName))
@@ -76,6 +107,7 @@ namespace AuthServer.Services
             };
         }
 
+        /// <inheritdoc />
         public async Task<LabelResponse> DeleteLabelAsync(int userId, int labelId)
         {
             var label = await _context.TransactionLabels
@@ -106,6 +138,11 @@ namespace AuthServer.Services
             };
         }
 
+        /// <summary>
+        /// Maps a transaction label to a label DTO.
+        /// </summary>
+        /// <param name="label">The transaction label.</param>
+        /// <returns>The label DTO.</returns>
         private LabelDto MapToDto(TransactionLabel label)
         {
             return new LabelDto
