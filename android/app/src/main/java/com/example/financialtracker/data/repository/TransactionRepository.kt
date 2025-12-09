@@ -1,119 +1,27 @@
 package com.example.financialtracker.data.repository
 
-import com.example.financialtracker.data.api.RetrofitClient
-import com.example.financialtracker.data.model.CreateTransactionRequest
-import com.example.financialtracker.data.model.DashboardResponse
-import com.example.financialtracker.data.model.TransactionResponse
-import com.example.financialtracker.utils.Resource
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import androidx.lifecycle.LiveData
+import com.example.financialtracker.data.db.AppDatabase
+import com.example.financialtracker.data.model.Transaction
+import com.example.financialtracker.data.model.TransactionType
 
-/**
- * The transaction repository.
- */
-class TransactionRepository {
+class TransactionRepository(private val db: AppDatabase) {
 
-    private val api = RetrofitClient.apiService
-
-    /**
-     * Gets all transactions for the user.
-     *
-     * @return The transaction response.
-     */
-    suspend fun getTransactions(): Resource<TransactionResponse> {
-        return withContext(Dispatchers.IO) {
-            try {
-                val response = api.getTransactions()
-
-                if (response.isSuccessful && response.body() != null) {
-                    val body = response.body()!!
-                    if (body.success) {
-                        Resource.Success(body)
-                    } else {
-                        Resource.Error(body.message)
-                    }
-                } else {
-                    Resource.Error("Failed to fetch transactions: ${response.message()}")
-                }
-            } catch (e: Exception) {
-                Resource.Error("Network error: ${e.localizedMessage}")
-            }
-        }
+    fun getAllTransactions(): LiveData<List<Transaction>> {
+        return db.transactionDao().getAllTransactions()
     }
 
-    /**
-     * Creates a new transaction.
-     *
-     * @param accountId The account ID.
-     * @param transactionType The transaction type.
-     * @param amount The amount.
-     * @param transactionDate The transaction date.
-     * @param description The description.
-     * @param labelId The label ID.
-     * @param feeAmount The fee amount.
-     * @return The transaction response.
-     */
-    suspend fun createTransaction(
-        accountId: Int,
-        transactionType: String,
-        amount: Double,
-        transactionDate: String,
-        description: String,
-        labelId: Int,
-        feeAmount: Double?
-    ): Resource<TransactionResponse> {
-        return withContext(Dispatchers.IO) {
-            try {
-                val response = api.createTransaction(
-                    CreateTransactionRequest(
-                        accountId,
-                        transactionType,
-                        amount,
-                        transactionDate,
-                        description,
-                        labelId,
-                        feeAmount
-                    )
-                )
-
-                if (response.isSuccessful && response.body() != null) {
-                    val body = response.body()!!
-                    if (body.success) {
-                        Resource.Success(body)
-                    } else {
-                        Resource.Error(body.message)
-                    }
+    suspend fun insertTransaction(transaction: Transaction) {
+        db.withTransaction {
+            val account = db.accountDao().getAccountById(transaction.accountId)
+            if (account != null) {
+                db.transactionDao().insertTransaction(transaction)
+                val newBalance = if (transaction.type == TransactionType.CREDIT) {
+                    account.balance + transaction.amount
                 } else {
-                    Resource.Error("Failed to create transaction: ${response.message()}")
+                    account.balance - transaction.amount
                 }
-            } catch (e: Exception) {
-                Resource.Error("Network error: ${e.localizedMessage}")
-            }
-        }
-    }
-
-    /**
-     * Gets the dashboard data.
-     *
-     * @return The dashboard response.
-     */
-    suspend fun getDashboard(): Resource<DashboardResponse> {
-        return withContext(Dispatchers.IO) {
-            try {
-                val response = api.getDashboard()
-
-                if (response.isSuccessful && response.body() != null) {
-                    val body = response.body()!!
-                    if (body.success) {
-                        Resource.Success(body)
-                    } else {
-                        Resource.Error("Failed to fetch dashboard: ${response.message()}")
-                    }
-                } else {
-                    Resource.Error("Failed to fetch dashboard: ${response.message()}")
-                }
-            } catch (e: Exception) {
-                Resource.Error("Network error: ${e.localizedMessage}")
+                db.accountDao().updateAccount(account.copy(balance = newBalance))
             }
         }
     }

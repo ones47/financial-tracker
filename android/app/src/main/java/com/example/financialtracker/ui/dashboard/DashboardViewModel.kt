@@ -1,31 +1,28 @@
 package com.example.financialtracker.ui.dashboard
 
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.financialtracker.data.model.DashboardResponse
-import com.example.financialtracker.data.repository.TransactionRepository
-import com.example.financialtracker.utils.Resource
+import com.example.financialtracker.data.db.AppDatabase
+import com.example.financialtracker.data.model.Account
+import com.example.financialtracker.data.repository.AccountRepository
 import kotlinx.coroutines.launch
 
-/**
- * The dashboard view model.
- */
-class DashboardViewModel : ViewModel() {
+class DashboardViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val transactionRepository = TransactionRepository()
+    private val accountRepository: AccountRepository
+    val allAccounts: LiveData<List<Account>>
 
-    private val _dashboardData = MutableLiveData<Resource<DashboardResponse>>()
-    val dashboardData: LiveData<Resource<DashboardResponse>> = _dashboardData
+    init {
+        val accountDao = AppDatabase.getDatabase(application).accountDao()
+        accountRepository = AccountRepository(accountDao)
+        allAccounts = accountRepository.getAllAccounts()
+    }
 
-    /**
-     * Fetches the dashboard data.
-     */
-    fun fetchDashboardData() {
+    fun addAccount(account: Account) {
         viewModelScope.launch {
-            _dashboardData.value = Resource.Loading()
-            _dashboardData.value = transactionRepository.getDashboard()
+            accountRepository.insertAccount(account)
         }
     }
 }

@@ -11,22 +11,17 @@
         android:layout_height="wrap_content"
         android:hint="Account Name" />
 
-    <Spinner
-        android:id="@+id/spinner_account_type"
+    <EditText
+        android:id="@+id/edit_text_account_type"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:hint="Account Type" />
 
     <EditText
-        android:id="@+id/edit_text_initial_balance"
+        android:id="@+id/edit_text_starting_balance"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Initial Balance"
+        android:hint="Starting Balance"
         android:inputType="numberDecimal" />
-
-    <Button
-        android:id="@+id/button_add"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Add" />
 
 </LinearLayout>
