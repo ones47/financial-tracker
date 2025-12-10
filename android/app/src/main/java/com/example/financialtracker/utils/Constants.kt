@@ -1,46 +1,20 @@
 package com.example.financialtracker.utils
 
-/**
- * The constants used in the application.
- */
 object Constants {
-    /**
-     * The base URL of the API.
-     */
+    // IMPORTANT: Change this to your computer's IP address
+    // Find it by running: ip addr show or ifconfig
+    // For emulator: use 10.0.2.2
+    // For physical device: use your computer's local IP (e.g., 192.168.1.100)
     const val BASE_URL = "http://10.0.2.2:5000/api/"
 
-    /**
-     * The name of the shared preferences.
-     */
+    // SharedPreferences keys
     const val PREFS_NAME = "FinancialTrackerPrefs"
-
-    /**
-     * The key for the auth token in shared preferences.
-     */
     const val KEY_AUTH_TOKEN = "auth_token"
-
-    /**
-     * The key for the user ID in shared preferences.
-     */
     const val KEY_USER_ID = "user_id"
-
-    /**
-     * The key for the username in shared preferences.
-     */
     const val KEY_USERNAME = "username"
-
-    /**
-     * The key for the email in shared preferences.
-     */
     const val KEY_EMAIL = "email"
 
-    /**
-     * The request code for adding an account.
-     */
+    // Request codes
     const val REQUEST_ADD_ACCOUNT = 1001
-
-    /**
-     * The request code for adding a transaction.
-     */
     const val REQUEST_ADD_TRANSACTION = 1002
 }

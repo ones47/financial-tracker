@@ -8,20 +8,10 @@ import com.example.financialtracker.utils.Resource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/**
- * The authentication repository.
- */
 class AuthRepository {
 
     private val api = RetrofitClient.apiService
 
-    /**
-     * Logs in a user.
-     *
-     * @param email The email.
-     * @param password The password.
-     * @return The authentication response.
-     */
     suspend fun login(email: String, password: String): Resource<AuthResponse> {
         return withContext(Dispatchers.IO) {
             try {
@@ -43,14 +33,6 @@ class AuthRepository {
         }
     }
 
-    /**
-     * Registers a new user.
-     *
-     * @param username The username.
-     * @param email The email.
-     * @param password The password.
-     * @return The authentication response.
-     */
     suspend fun register(username: String, email: String, password: String): Resource<AuthResponse> {
         return withContext(Dispatchers.IO) {
             try {
